@@ -302,11 +302,11 @@ var AprendizadoMaquinaService = (function() {
 
   /** Escolhe neurônios, taxa e limiar pela melhor F1 da validação. */
   function selecionarParametrosRedeNeural_(treinoX, treinoY, validacaoX, validacaoY, config) {
-    var neuronios = [4, 8, 12];
+    var neuronios = [4, 8];
     if (neuronios.indexOf(Number(config.neuronios)) === -1) neuronios.push(Number(config.neuronios));
-    var taxas = [0.01, 0.03, 0.05];
+    var taxas = [0.01, 0.03];
     if (taxas.indexOf(Number(config.taxaAprendizado)) === -1) taxas.push(Number(config.taxaAprendizado));
-    var limiares = [0.3, 0.4, 0.5, 0.6, 0.7];
+    var limiares = [0.3, 0.5, 0.7];
     if (limiares.indexOf(Number(config.limiar)) === -1) limiares.push(Number(config.limiar));
     var melhor = null;
     neuronios.forEach(function(quantidade) {
