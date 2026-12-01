@@ -4,7 +4,7 @@
  *
  * Responsabilidade:
  * Validar características e parâmetros dos algoritmos K-NN, Árvore de
- * Decisão e Regressão Logística antes de persistir configurações ou treinar.
+ * Decisão, Regressão Logística e Rede Neural antes de persistir ou treinar.
  *
  * Dependências: nenhuma.
  */
@@ -21,8 +21,8 @@ var AprendizadoMaquinaValidator = (function() {
   function validarConfiguracao(config) {
     if (!config) throw new Error("Informe a configuração do modelo.");
     var modelo = String(config.modelo || "KNN").toUpperCase();
-    if (modelo !== "KNN" && modelo !== "ARVORE_DECISAO" && modelo !== "REGRESSAO_LOGISTICA") {
-      throw new Error("Selecione K-NN, Árvore de Decisão ou Regressão Logística.");
+    if (modelo !== "KNN" && modelo !== "ARVORE_DECISAO" && modelo !== "REGRESSAO_LOGISTICA" && modelo !== "REDE_NEURAL") {
+      throw new Error("Selecione K-NN, Árvore de Decisão, Regressão Logística ou Rede Neural.");
     }
     if (!Array.isArray(config.features) || !config.features.length) {
       throw new Error("Selecione ao menos uma característica.");
@@ -61,7 +61,7 @@ var AprendizadoMaquinaValidator = (function() {
       if (minimoDivisao < minimoFolha * 2) {
         throw new Error("O mínimo para dividir deve comportar pelo menos duas folhas.");
       }
-    } else {
+    } else if (modelo === "REGRESSAO_LOGISTICA") {
       var regularizacao = Number(config.regularizacao);
       var taxaAprendizado = Number(config.taxaAprendizado);
       var iteracoesMaximas = Number(config.iteracoesMaximas);
@@ -81,6 +81,30 @@ var AprendizadoMaquinaValidator = (function() {
       }
       if (!isFinite(limiarLogistico) || limiarLogistico <= 0 || limiarLogistico >= 1) {
         throw new Error("O limiar da Regressão Logística deve estar entre 0 e 1.");
+      }
+    } else {
+      var neuronios = Number(config.neuronios);
+      var epocas = Number(config.epocas);
+      var taxaRede = Number(config.taxaAprendizado);
+      var paciencia = Number(config.paciencia);
+      var limiarRede = Number(config.limiar);
+      if (!Number.isInteger(neuronios) || neuronios < 1 || neuronios > 128) {
+        throw new Error("A quantidade de neurônios deve ser um inteiro entre 1 e 128.");
+      }
+      if (!Number.isInteger(epocas) || epocas < 1 || epocas > 20000) {
+        throw new Error("A quantidade de épocas deve ser um inteiro entre 1 e 20000.");
+      }
+      if (!isFinite(taxaRede) || taxaRede <= 0 || taxaRede > 1) {
+        throw new Error("A taxa de aprendizado deve ser maior que 0 e no máximo 1.");
+      }
+      if (!Number.isInteger(paciencia) || paciencia < 1 || paciencia > 2000) {
+        throw new Error("A paciência deve ser um inteiro entre 1 e 2000.");
+      }
+      if (!isFinite(limiarRede) || limiarRede <= 0 || limiarRede >= 1) {
+        throw new Error("O limiar da Rede Neural deve estar entre 0 e 1.");
+      }
+      if (config.semente != null && !isFinite(Number(config.semente))) {
+        throw new Error("A semente aleatória deve ser um número finito.");
       }
     }
     return true;

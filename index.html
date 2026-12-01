@@ -835,12 +835,12 @@
     <!-- Entidade: AprendizadoMaquina | Camada: Interface | Responsabilidade: orientar configuração e avaliação do K-NN. -->
     <section id="pagina-aprendizado" class="pagina">
       <div class="cartao">
-        <h2>Previsão de faltas — K-NN, Árvore de Decisão e Regressão Logística</h2>
-        <p class="observacao">Os três algoritmos aprendem com agendamentos históricos que terminaram em FALTOU ou CONCLUÍDO. As previsões são escores experimentais e não garantem uma falta.</p>
+        <h2>Previsão de faltas — K-NN, Árvore de Decisão, Regressão Logística e Rede Neural</h2>
+        <p class="observacao">Os quatro algoritmos aprendem com agendamentos históricos que terminaram em FALTOU ou CONCLUÍDO. As previsões são escores experimentais e não garantem uma falta.</p>
         <div class="ml-guia">
           <h3>1. Escolha do algoritmo</h3>
           <div class="campos-grid">
-            <div><label for="mlModelo">Algoritmo</label><select id="mlModelo" onchange="carregarPainelMLTela()"><option value="KNN">K-NN — K vizinhos mais próximos</option><option value="ARVORE_DECISAO">Árvore de Decisão</option><option value="REGRESSAO_LOGISTICA">Regressão Logística</option></select><small class="ml-ajuda">Cada algoritmo mantém configuração, modelo e avaliação próprios.</small></div>
+            <div><label for="mlModelo">Algoritmo</label><select id="mlModelo" onchange="carregarPainelMLTela()"><option value="KNN">K-NN — K vizinhos mais próximos</option><option value="ARVORE_DECISAO">Árvore de Decisão</option><option value="REGRESSAO_LOGISTICA">Regressão Logística</option><option value="REDE_NEURAL">Rede Neural</option></select><small class="ml-ajuda">Cada algoritmo mantém configuração, modelo e avaliação próprios.</small></div>
           </div>
           <h3>2. Parâmetros do algoritmo</h3>
           <div id="mlParametrosKNN" class="campos-grid">
@@ -852,6 +852,14 @@
             <div><label for="mlProfundidade">Profundidade máxima</label><input type="number" id="mlProfundidade" min="1" max="10" step="1" value="4"><small class="ml-ajuda">Limita quantas decisões podem existir entre a raiz e uma folha.</small></div>
             <div><label for="mlMinimoDividir">Mínimo de exemplos para dividir</label><input type="number" id="mlMinimoDividir" min="2" max="100" step="1" value="6"><small class="ml-ajuda">Evita criar divisões com poucos registros.</small></div>
             <div><label for="mlMinimoFolha">Mínimo de exemplos por folha</label><input type="number" id="mlMinimoFolha" min="1" max="50" step="1" value="2"><small class="ml-ajuda">Exige quantidade mínima em cada grupo final.</small></div>
+          </div>
+          <div id="mlParametrosRedeNeural" class="campos-grid" hidden>
+            <div><label for="mlNeuronios">Neurônios na camada oculta</label><input type="number" id="mlNeuronios" min="1" max="128" step="1" value="8"><small class="ml-ajuda">Quantidade de unidades que aprendem combinações das características.</small></div>
+            <div><label for="mlEpocas">Máximo de épocas</label><input type="number" id="mlEpocas" min="1" max="20000" step="1" value="500"><small class="ml-ajuda">Quantidade máxima de passagens pelo conjunto de treinamento.</small></div>
+            <div><label for="mlTaxaRede">Taxa de aprendizado</label><input type="number" id="mlTaxaRede" min="0.001" max="1" step="0.001" value="0.03"><small class="ml-ajuda">Controla o tamanho dos ajustes dos pesos.</small></div>
+            <div><label for="mlPaciencia">Paciência</label><input type="number" id="mlPaciencia" min="1" max="2000" step="1" value="60"><small class="ml-ajuda">Épocas sem melhora na validação antes de interromper o treino.</small></div>
+            <div><label for="mlLimiarRede">Limiar para risco elevado</label><input type="number" id="mlLimiarRede" min="0.01" max="0.99" step="0.01" value="0.5"><small class="ml-ajuda">Valor de corte do escore produzido pela sigmoide.</small></div>
+            <div><label for="mlSemente">Semente aleatória</label><input type="number" id="mlSemente" step="1" value="2026"><small class="ml-ajuda">Permite repetir o treinamento com a mesma inicialização.</small></div>
           </div>
           <div id="mlParametrosLogistica" class="campos-grid" hidden>
             <div><label for="mlRegularizacao">Regularização L2</label><input type="number" id="mlRegularizacao" min="0" max="100" step="0.01" value="0.1"><small class="ml-ajuda">Reduz coeficientes muito elevados e ajuda a controlar sobreajuste.</small></div>
@@ -873,12 +881,12 @@
           <h3>4. Como executar</h3>
           <ol class="ml-passos"><li>Escolha o algoritmo e ajuste seus parâmetros.</li><li>Selecione as características que deseja utilizar.</li><li>Clique em <strong>Salvar configuração</strong>.</li><li>Clique em <strong>Treinar e avaliar modelo</strong>.</li><li>Repita para os outros algoritmos e compare as métricas.</li></ol>
           <p class="ml-aviso"><strong>Importante:</strong> somente FALTOU e CONCLUÍDO são resultados válidos para treinamento. AGENDADO, CONFIRMADO e CANCELADO não informam o resultado final.</p>
-          <p class="ml-ajuda">A avaliação respeita a ordem cronológica: 60% treino, 20% validação e 20% teste. O conjunto de teste mais recente não participa da escolha dos parâmetros.</p>
+          <p class="ml-ajuda">A avaliação respeita a ordem cronológica: 60% treino, 20% validação e 20% teste. O conjunto de teste mais recente não participa da escolha dos parâmetros. A Rede Neural normaliza atributos numéricos e transforma categorias em indicadores binários, usando somente o conjunto de treino para ajustar essa preparação.</p>
         </div>
         <div class="ml-acoes"><button type="button" class="botao-principal" id="btnSalvarML" onclick="salvarConfiguracaoMLTela()">Salvar configuração</button><button type="button" class="botao-principal" id="btnTreinarML" onclick="treinarMLTela()">Treinar e avaliar modelo</button><button type="button" class="botao-atualizar-grade" onclick="carregarPainelMLTela()">Atualizar resultados</button></div>
         <div id="mensagemML" class="mensagem"></div>
       </div>
-      <div class="cartao"><h3>Resultado da última avaliação</h3><div id="resumoModeloML" class="ml-resumo">Carregando...</div><div id="criteriosModeloML"></div><p class="observacao">Os escores exibidos na Agenda são experimentais: no K-NN representam a proporção de faltas entre vizinhos; na Árvore de Decisão representam a frequência de faltas na folha alcançada; na Regressão Logística representam a saída da função sigmoide. Nenhum desses escores deve ser tratado como probabilidade calibrada sem avaliação específica.</p></div>
+      <div class="cartao"><h3>Resultado da última avaliação</h3><div id="resumoModeloML" class="ml-resumo">Carregando...</div><div id="criteriosModeloML"></div><p class="observacao">Os escores exibidos na Agenda são experimentais: no K-NN representam a proporção de faltas entre vizinhos; na Árvore de Decisão representam a frequência de faltas na folha alcançada; na Regressão Logística e na Rede Neural representam saídas sigmoides. Nenhum desses escores deve ser tratado como probabilidade calibrada sem avaliação específica.</p></div>
       <div class="cartao"><h3>Histórico de experimentos</h3><div class="grade-tabela-wrap" id="tabelaExperimentosML"><div class="grade-vazia">Carregando experimentos...</div></div></div>
     </section>
 
@@ -1345,6 +1353,7 @@
         var thRiscoKNN = document.createElement("th"); thRiscoKNN.textContent = "Risco estimado de falta — K-NN"; trCab.appendChild(thRiscoKNN);
         var thRiscoArvore = document.createElement("th"); thRiscoArvore.textContent = "Risco Árvore de Decisão"; trCab.appendChild(thRiscoArvore);
         var thRiscoLogistica = document.createElement("th"); thRiscoLogistica.textContent = "Risco Regressão Logística"; trCab.appendChild(thRiscoLogistica);
+        var thRiscoRedeNeural = document.createElement("th"); thRiscoRedeNeural.textContent = "Risco Rede Neural"; trCab.appendChild(thRiscoRedeNeural);
       }
       if (tipo === "funcionarios" || tipo === "agenda") {
         var thAcoes = document.createElement("th"); thAcoes.textContent = "Ações"; trCab.appendChild(thAcoes);
@@ -1370,6 +1379,7 @@
           var previsaoKNN = previsoes && previsoes.KNN && previsoes.KNN[String(linha[0])];
           var previsaoArvore = previsoes && previsoes.ARVORE_DECISAO && previsoes.ARVORE_DECISAO[String(linha[0])];
           var previsaoLogistica = previsoes && previsoes.REGRESSAO_LOGISTICA && previsoes.REGRESSAO_LOGISTICA[String(linha[0])];
+          var previsaoRedeNeural = previsoes && previsoes.REDE_NEURAL && previsoes.REDE_NEURAL[String(linha[0])];
 
           function adicionarExplicacaoLogistica(td, previsao) {
             var explicacao = previsao.explicacao || {};
@@ -1425,9 +1435,11 @@
               } else if (algoritmo === "ARVORE_DECISAO") {
                 td.title = "Escore experimental: frequência de faltas na folha da árvore; não é probabilidade calibrada. Exemplos na folha: " +
                   (previsao.quantidadeExemplosFolha || 0) + ".";
-              } else {
+              } else if (algoritmo === "REGRESSAO_LOGISTICA") {
                 td.title = "Escore experimental da função sigmoide. Selecione Ver cálculo para consultar a explicação matemática.";
                 adicionarExplicacaoLogistica(td, previsao);
+              } else {
+                td.title = "Escore experimental da Rede Neural. A saída sigmoide não é probabilidade calibrada.";
               }
             } else {
               td.textContent = "Indisponível";
@@ -1439,6 +1451,7 @@
           adicionarCelulaRisco(previsaoKNN, "KNN");
           adicionarCelulaRisco(previsaoArvore, "ARVORE_DECISAO");
           adicionarCelulaRisco(previsaoLogistica, "REGRESSAO_LOGISTICA");
+          adicionarCelulaRisco(previsaoRedeNeural, "REDE_NEURAL");
           var codigoAgendamento = linha[0];
           var statusAtual = String(linha[7] || "AGENDADO");
           var tdAcoesAgenda = document.createElement("td");
@@ -2217,9 +2230,11 @@
       var knn = algoritmo === "KNN";
       var arvore = algoritmo === "ARVORE_DECISAO";
       var logistica = algoritmo === "REGRESSAO_LOGISTICA";
+      var redeNeural = algoritmo === "REDE_NEURAL";
       document.getElementById("mlParametrosKNN").hidden = !knn;
       document.getElementById("mlParametrosArvore").hidden = !arvore;
       document.getElementById("mlParametrosLogistica").hidden = !logistica;
+      document.getElementById("mlParametrosRedeNeural").hidden = !redeNeural;
       google.script.run.withSuccessHandler(function(painel) {
         var cfg = painel.configuracao || {};
         document.getElementById("mlK").value = cfg.k || 3;
@@ -2233,6 +2248,12 @@
         document.getElementById("mlIteracoes").value = cfg.iteracoesMaximas == null ? 10000 : cfg.iteracoesMaximas;
         document.getElementById("mlTolerancia").value = cfg.tolerancia == null ? 0.0000001 : cfg.tolerancia;
         document.getElementById("mlLimiarLogistica").value = cfg.limiar == null ? 0.5 : cfg.limiar;
+        document.getElementById("mlNeuronios").value = cfg.neuronios || 8;
+        document.getElementById("mlEpocas").value = cfg.epocas || 500;
+        document.getElementById("mlTaxaRede").value = cfg.taxaAprendizado == null ? 0.03 : cfg.taxaAprendizado;
+        document.getElementById("mlPaciencia").value = cfg.paciencia || 60;
+        document.getElementById("mlLimiarRede").value = cfg.limiar == null ? 0.5 : cfg.limiar;
+        document.getElementById("mlSemente").value = cfg.semente == null ? 2026 : cfg.semente;
         document.querySelectorAll("input[name='mlFeature']").forEach(function(campo) {
           campo.checked = (cfg.features || []).indexOf(campo.value) !== -1;
         });
@@ -2253,8 +2274,8 @@
         var alerta=document.createElement("div"); alerta.className="ml-alerta";
         alerta.textContent=modelo.aprovado
           ? "Modelo aprovado. Os escores experimentais podem ser exibidos na Agenda."
-          : painel.algoritmo === "REGRESSAO_LOGISTICA"
-            ? "Modelo treinado, mas não aprovado. A previsão logística ficará indisponível na Agenda até que os critérios de aprovação sejam atingidos."
+          : (painel.algoritmo === "REGRESSAO_LOGISTICA" || painel.algoritmo === "REDE_NEURAL")
+            ? "Modelo treinado, mas não aprovado. A previsão ficará indisponível na Agenda até que os critérios de aprovação sejam atingidos."
             : "Modelo treinado, mas não aprovado. O escore experimental continua disponível para análise; considere as métricas antes de utilizá-lo.";
         resumo.appendChild(alerta);
         var m=modelo.metricas||{};
@@ -2304,12 +2325,19 @@
         config.profundidadeMaxima = Number(document.getElementById("mlProfundidade").value);
         config.minimoParaDividir = Number(document.getElementById("mlMinimoDividir").value);
         config.minimoPorFolha = Number(document.getElementById("mlMinimoFolha").value);
-      } else {
+      } else if (algoritmo === "REGRESSAO_LOGISTICA") {
         config.regularizacao = Number(document.getElementById("mlRegularizacao").value);
         config.taxaAprendizado = Number(document.getElementById("mlTaxaAprendizado").value);
         config.iteracoesMaximas = Number(document.getElementById("mlIteracoes").value);
         config.tolerancia = Number(document.getElementById("mlTolerancia").value);
         config.limiar = Number(document.getElementById("mlLimiarLogistica").value);
+      } else {
+        config.neuronios = Number(document.getElementById("mlNeuronios").value);
+        config.epocas = Number(document.getElementById("mlEpocas").value);
+        config.taxaAprendizado = Number(document.getElementById("mlTaxaRede").value);
+        config.paciencia = Number(document.getElementById("mlPaciencia").value);
+        config.limiar = Number(document.getElementById("mlLimiarRede").value);
+        config.semente = Number(document.getElementById("mlSemente").value);
       }
       var botao = document.getElementById("btnSalvarML"); botao.disabled = true;
       google.script.run.withSuccessHandler(function(resposta) {
