@@ -479,6 +479,7 @@ var AprendizadoMaquinaService = (function() {
 
   /** Retorna o classificador correspondente ao identificador do modelo. */
   function classificador_(algoritmo) {
+    if (algoritmo === "REDE_NEURAL") return RedeNeuralClassificador;
     if (algoritmo === "ARVORE_DECISAO") return DecisionTreeClassifier;
     if (algoritmo === "REGRESSAO_LOGISTICA") return LogisticRegressionClassifier;
     return KNNClassifier;
